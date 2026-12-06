@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>TrustLens AI — Smart Scam & Link Shield</title>
+    <style>
+        :root {
+            --bg-main: #06101d;
+            --bg-card: #0f2238;
+            --bg-soft: #17314f;
+            --bg-input: #071424;
+            --accent: #38bdf8;
+            --accent-strong: #2563eb;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #274566;
+            --high: #ef4444;
+            --high-bg: rgba(239, 68, 68, 0.14);
+            --med: #f59e0b;
+            --med-bg: rgba(245, 158, 11, 0.14);
+            --low: #22c55e;
+            --low-bg: rgba(34, 197, 94, 0.14);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: radial-gradient(circle at top, #102a49 0%, var(--bg-main) 65%);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.55;
+        }
+
+        header {
+            background: rgba(12, 28, 48, 0.94);
+            backdrop-filter: blur(8px);
+            padding: 22px 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-badge {
+            display: inline-block;
+            font-size: 12px;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        header h1 {
+            color: var(--accent);
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        header p {
+            margin-top: 6px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        #langToggle {
+            margin-top: 14px;
+            padding: 8px 16px;
+            background: var(--bg-soft);
+            color: var(--text-main);
+            border: 1px solid var(--accent);
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+        #langToggle:hover {
+            background: #1e3f66;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 580px;
+            margin: 24px auto 44px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px 18px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: var(--bg-input);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            padding: 11px 10px;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-strong);
+            color: #ffffff;
+        }
+
+        .card h2 {
+            color: var(--accent);
+            font-size: 20px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        input[type="text"],
+        input[type="search"],
+        textarea {
+            width: 100%;
+            padding: 13px 14px;
+            background: var(--bg-input);
+            color: var(--text-main);
+            border: 1px solid #33557a;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        textarea {
+            min-height: 115px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #2563eb, #0284c7);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.99);
+        }
+
+        #resultBox {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            display: none;
+            overflow-wrap: anywhere;
+        }
+
+        #resultBox.show {
+            display: block;
+        }
+
+        #resultBox.risk-high {
+            border-color: var(--high);
+            background: var(--high-bg);
+        }
+
+        #resultBox.risk-medium {
+            border-color: var(--med);
+            background: var(--med-bg);
+        }
+
+        #resultBox.risk-low {
+            border-color: var(--low);
+            background: var(--low-bg);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .result-level {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .result-score {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(6, 16, 29, 0.55);
+        }
+
+        .meter-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.35s ease;
+            border-radius: 999px;
+        }
+
+        .warning-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .warning-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 14px;
+            padding: 9px 11px;
+            border-radius: 8px;
+            background: rgba(6, 16, 29, 0.5);
+        }
+
+        .pts-badge {
+            flex-shrink: 0;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.18);
+            color: var(--accent);
+        }
+
+        .result-note-box {
+            font-size: 13px;
+            padding: 9px 11px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .btn-secondary {
+            padding: 9px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--accent);
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(56, 189, 248, 0.26);
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
+            padding-top: 10px;
+        }
+
+        .history-card {
+            margin-top: 22px;
+        }
+
+        .history-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            text-align: center;
+        }
+
+        #historySearch {
+            margin: 14px 0 10px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .filter-btn {
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: var(--accent-strong);
+            color: #ffffff;
+            border-color: var(--accent-strong);
+        }
+
+        #historyList {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .history-item {
+            background: var(--bg-soft);
+            border: 1px solid #2d4f75;
+            border-radius: 12px;
+            padding: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .history-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .history-type {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.16);
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .history-url {
+            font-size: 13px;
+            color: var(--text-main);
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .history-note {
+            font-size: 12px;
+            color: #bae6fd;
+            margin-bottom: 4px;
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            padding: 16px 8px;
+        }
+
+        .btn-danger {
+            width: 100%;
+            margin-top: 14px;
+            padding: 12px;
+            background: rgba(220, 69, 69, 0.16);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-danger:hover {
+            background: rgba(220, 69, 69, 0.28);
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px 14px 28px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <span class="brand-badge" id="badgeText">Security & Scam Shield</span>
+        <h1>TrustLens AI</h1>
+        <p id="tagline">See the Risk Before You Trust.</p>
+        <button id="langToggle" type="button">ቋንቋ: አማርኛ</button>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <div class="tabs" role="tablist">
+                <button type="button" class="tab-btn active" id="tabUrl" role="tab" aria-selected="true">
+                    Website Link
+                </button>
+                <button type="button" class="tab-btn" id="tabMsg" role="tab" aria-selected="false">
+                    Scam Message
+                </button>
+            </div>
+
+            <!-- URL Panel -->
+            <div class="panel active" id="panelUrl">
+                <h2 id="heroTitleUrl">Check Website Link</h2>
+                <p class="subtitle" id="heroDescUrl">Spot suspicious links and phishing patterns before clicking.</p>
+
+                <div class="input-group">
+                    <input
+                        type="text"
+                        id="linkInput"
+                        maxlength="500"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="Paste a website link (e.g. https://example.com)"
+                    >
+                    <input
+                        type="text"
+                        id="noteUrlInput"
+                        maxlength="160"
+                        autocomplete="off"
+                        placeholder="Optional note (e.g. sent on Telegram, asked for fee)"
+                    >
+                    <button id="checkUrlBtn" class="btn-primary" type="button">
+                        Check Link
+                    </button>
+                </div>
+            </div>
+
+            <!-- Message Panel -->
+            <div class="panel" id="panelMsg">
+                <h2 id="heroTitleMsg">Check Suspicious Message</h2>
+                <p class="subtitle" id="heroDescMsg">Paste SMS, Telegram, or investment offers to detect scam red flags.</p>
+
+                <div class="input-group">
+                    <textarea
+                        id="msgInput"
+                        maxlength="2000"
+                        placeholder="Paste suspicious text or offer message here..."
+                    ></textarea>
+                    <input
+                        type="text"
+                        id="noteMsgInput"
+                        maxlength="160"
+                        autocomplete="off"
+                        placeholder="Optional note (e.g. job/investment claim)"
+                    >
+                    <button id="checkMsgBtn" class="btn-primary" type="button">
+                        Analyze Message
+                    </button>
+                </div>
+            </div>
+
+            <!-- Shared Result Box -->
+            <div id="resultBox" aria-live="polite">
+                <div class="result-header">
+                    <span class="result-level" id="resultLevel"></span>
+                    <span class="result-score" id="resultScore"></span>
+                </div>
+                <div class="meter-track">
+                    <div class="meter-fill" id="meterFill"></div>
+                </div>
+                <div class="warning-list" id="warningList"></div>
+                <div class="result-note-box" id="resultNoteBox" style="display: none;"></div>
+                <div class="result-actions">
+                    <button type="button" class="btn-secondary" id="copyReportBtn">Copy Report</button>
+                </div>
+                <p class="disclaimer" id="disclaimerText"></p>
+            </div>
+        </section>
+
+        <section class="card history-card" id="historySection">
+            <h2 id="historyTitle">Scan History</h2>
+            <p class="history-meta" id="historyMeta">Stored locally on your device</p>
+
+            <input
+                type="search"
+                id="historySearch"
+                maxlength="200"
+                autocomplete="off"
+                placeholder="Search scan history..."
+            >
+
+            <div class="filter-row" role="group" aria-label="History filters">
+                <button type="button" class="filter-btn active" data-filter="all" id="filterAll">All</button>
+                <button type="button" class="filter-btn" data-filter="url" id="filterUrl">Links</button>
+                <button type="button" class="filter-btn" data-filter="msg" id="filterMsg">Messages</button>
+                <button type="button" class="filter-btn" data-filter="high" id="filterHigh">High Risk</button>
+            </div>
+
+            <div id="historyList"></div>
+
+            <button id="clearHistory" class="btn-danger" type="button">
+                Clear History
+            </button>
+        </section>
+    </main>
+
+    <footer id="footerText">
+        TrustLens AI • Built for safer browsing in Ethiopia & beyond
+    </footer>
+
+    <script>
+        "use strict";
+
+        const STORAGE_KEY = "trustLensHistory_v4";
+        const MAX_HISTORY = 50;
+        const MAX_URL_LENGTH = 500;
+        const MAX_MSG_LENGTH = 2000;
+        const MAX_NOTE_LENGTH = 160;
+
+        let currentLang = "en";
+        let activeTab = "url";
+        let activeFilter = "all";
+        let lastScanData = null;
+
+        const uiText = {
+            en: {
+                badge: "Security & Scam Shield",
+                toggleBtn: "ቋንቋ: አማርኛ",
+                tagline: "See the Risk Before You Trust.",
+                tabUrl: "Website Link",
+                tabMsg: "Scam Message",
+                heroTitleUrl: "Check Website Link",
+                heroDescUrl: "Spot suspicious links and phishing patterns before clicking.",
+                placeholderUrl: "Paste a website link (e.g. https://example.com)",
+                placeholderNoteUrl: "Optional note (e.g. sent on Telegram, asked for fee)",
+                checkUrlBtn: "Check Link",
+                heroTitleMsg: "Check Suspicious Message",
+                heroDescMsg: "Paste SMS, Telegram, or investment offers to detect scam red flags.",
+                placeholderMsg: "Paste suspicious text or offer message here...",
+                placeholderNoteMsg: "Optional note (e.g. job/investment claim)",
+                checkMsgBtn: "Analyze Message",
+                copyBtn: "Copy Report",
+                copiedBtn: "Copied!",
+                notePrefix: "Note",
+                historyTitle: "Scan History",
+                historyMeta: "Stored locally on your device",
+                searchPlaceholder: "Search scan history...",
+                filterAll: "All",
+                filterUrl: "Links",
+                filterMsg: "Messages",
+                filterHigh: "High Risk",
+                clearBtn: "Clear History",
+                footer: "TrustLens AI • Built for safer browsing in Ethiopia & beyond",
+                typeUrlLabel: "LINK SCAN",
+                typeMsgLabel: "MESSAGE SCAN",
+                emptyUrl: "Please enter a website link first.",
+                tooLongUrl: "Link is unusually long (max 500 characters).",
+                invalidLink: "Invalid link format. Include http:// or https://.",
+                blockedScheme: "Blocked link scheme. Only HTTP and HTTPS links are allowed.",
+                emptyMsg: "Please paste a message to analyze.",
+                tooLongMsg: "Message is too long (max 2000 characters).",
+                highRisk: "HIGH RISK SIGNALS",
+                mediumRisk: "MEDIUM RISK SIGNALS",
+                lowRisk: "LOW RISK SIGNALS",
+                riskScoreLabel: "Risk Score",
+                noWarningsUrl: "No obvious URL warning signs found.",
+                noWarningsMsg: "No common scam message patterns detected.",
+                disclaimer: "This score is based on rule-based checks, not a guaranteed security verdict. Always verify official sources.",
+                noHistory: "No matching scan history found.",
+                confirmClear: "Delete all saved scan history?",
+                warnings: {
+                    incompleteDomain: "Domain looks incomplete or lacks a standard extension.",
+                    http: "Uses unencrypted HTTP instead of HTTPS.",
+                    ip: "Uses a direct IP address instead of a domain name.",
+                    atSymbol: "Contains '@' which can disguise the real destination.",
+                    suspiciousWords: "Contains high-pressure or account/login keywords.",
+                    shortLink: "Shortened link hides the true destination.",
+                    lookalike: "Domain resembles a known brand or uses suspicious lookalike patterns.",
+                    longDomain: "Domain name is unusually long.",
+                    manyHyphens: "Domain contains multiple hyphens (-).",
+                    manySubdomains: "Uses many nested subdomains.",
+                    punycode: "Uses internationalized/punycode characters (xn--).",
+                    longPathQuery: "Has a long path or complex query string.",
+                    msgFastProfit: "Promises fast, guaranteed, or doubled profits.",
+                    msgRecruit: "Pushes recruiting/inviting people or paying upfront training/package fees.",
+                    msgPinOtp: "Asks for PIN, OTP, password, or private account details.",
+                    msgPrize: "Claims you won a lottery, prize, or free bonus.",
+                    msgUrgency: "Uses artificial urgency ('act now', 'account blocked', 'today only').",
+                    msgJobLoanVisa: "Mentions suspicious job, visa, or instant loan offers.",
+                    msgEmbeddedLink: "Message contains a link—verify the link carefully before opening."
+                }
+            },
+            am: {
+                badge: "የደህንነትና የማጭበርበሪያ መከላከያ",
+                toggleBtn: "Language: English",
+                tagline: "ከመተማመንዎ በፊት አደጋውን ይመልከቱ።",
+                tabUrl: "የድረ-ገጽ ሊንክ",
+                tabMsg: "የስካም መልዕክት",
+                heroTitleUrl: "የድረ-ገጽ ሊንክ ይፈትሹ",
+                heroDescUrl: "ከመጫንዎ በፊት አጠራጣሪ ሊንኮችን እና የማጭበርበሪያ ምልክቶችን ይለዩ።",
+                placeholderUrl: "የድረ-ገጽ ሊንክ ያስገቡ (ለምሳሌ https://example.com)",
+                placeholderNoteUrl: "ተጨማሪ ማስታወሻ (ለምሳሌ በቴሌግራም የተላከ፣ ክፍያ የጠየቀ)",
+                checkUrlBtn: "ሊንኩን ፈትሽ",
+                heroTitleMsg: "አጠራጣሪ መልዕክት ይፈትሹ",
+                heroDescMsg: "በSMS፣ በቴሌግራም ወይም በኢንቨስትመንት ስም የሚላኩ መልዕክቶችን ይመርምሩ።",
+                placeholderMsg: "አጠራጣሪውን መልዕክት እዚህ ኮፒ አድርገው ያስገቡ...",
+                placeholderNoteMsg: "ተጨማሪ ማስታወሻ (ለምሳሌ የሥራ/የብድር/የትርፍ ጥሪ)",
+                checkMsgBtn: "መልዕክቱን ፈትሽ",
+                copyBtn: "ውጤቱን ኮፒ አድርግ",
+                copiedBtn: "ኮፒ ተደርጓል!",
+                notePrefix: "ማስታወሻ",
+                historyTitle: "የፍተሻ ታሪክ",
+                historyMeta: "በመሣሪያዎ ላይ ብቻ በአካባቢው ይቀመጣል",
+                searchPlaceholder: "የፍተሻ ታሪክ ይፈልጉ...",
+                filterAll: "ሁሉም",
+                filterUrl: "ሊንኮች",
+                filterMsg: "መልዕክቶች",
+                filterHigh: "ከፍተኛ አደጋ",
+                clearBtn: "ታሪክ ያጽዱ",
+                footer: "TrustLens AI • ለበለጠ አስተማማኝ የኢንተርኔት አጠቃቀም",
+                typeUrlLabel: "የሊንክ ፍተሻ",
+                typeMsgLabel: "የመልዕክት ፍተሻ",
+                emptyUrl: "እባክዎ መጀመሪያ የድረ-ገጽ ሊንክ ያስገቡ።",
+                tooLongUrl: "ሊንኩ ከወትሮው በጣም ረጅም ነው (ከ500 ፊደል አይብለጥ)።",
+                invalidLink: "የሊንኩ አጻጻፍ ትክክል አይደለም። http:// ወይም https:// ያካትቱ።",
+                blockedScheme: "ይህ የሊንክ ዓይነት አይፈቀድም። HTTP እና HTTPS ብቻ ይደገፋሉ።",
+                emptyMsg: "እባክዎ የሚመረመር መልዕክት ያስገቡ።",
+                tooLongMsg: "መልዕክቱ በጣም ረጅም ነው (ከ2000 ፊደል አይብለጥ)።",
+                highRisk: "ከፍተኛ የአደጋ ምልክቶች",
+                mediumRisk: "መካከለኛ የአደጋ ምልክቶች / ጥንቃቄ ያስፈልጋል",
+                lowRisk: "ዝቅተኛ የአደጋ ምልክቶች",
+                riskScoreLabel: "የአደጋ ነጥብ",
+                noWarningsUrl: "ግልጽ የሆኑ የሊንክ ማስጠንቀቂያ ምልክቶች አልተገኙም።",
+                noWarningsMsg: "የተለመዱ የማጭበርበሪያ መልዕክት ምልክቶች አልተገኙም።",
+                disclaimer: "ይህ ውጤት በሕጎች ላይ የተመሠረተ ነው፤ የመጨረሻ የደህንነት ማረጋገጫ አይደለም። ሁልጊዜ ሕጋዊ ምንጮችን ያረጋግጡ።",
+                noHistory: "የሚዛመድ የፍተሻ ታሪክ አልተገኘም።",
+                confirmClear: "የተቀመጠውን የፍተሻ ታሪክ ሙሉ በሙሉ ማጥፋት ይፈልጋሉ?",
+                warnings: {
+                    incompleteDomain: "የድረ-ገጹ አድራሻ ያልተሟላ ይመስላል ወይም መደበኛ ቅጥያ የለውም።",
+                    http: "ከHTTPS ይልቅ ያልተመሰጠረ HTTP ይጠቀማል።",
+                    ip: "ከዶሜይን ስም ይልቅ ቀጥታ የIP አድራሻ ይጠቀማል።",
+                    atSymbol: "'@' ምልክት ይዟል፤ ይህም ትክክለኛውን መዳረሻ ሊደብቅ ይችላል።",
+                    suspiciousWords: "አጣዳፊ ወይም የአካውንት/የመግቢያ ቃላትን ይዟል።",
+                    shortLink: "አጭር ሊንክ ትክክለኛውን መዳረሻ ይደብቃል።",
+                    lookalike: "ዶሜይኑ የታወቀ ስምን ይመስላል ወይም አጠራጣሪ ቅርጽ አለው።",
+                    longDomain: "የዶሜይን ስም ከወትሮው በጣም ረጅም ነው።",
+                    manyHyphens: "ዶሜይኑ ብዙ ሰረዞች (-) አሉት።",
+                    manySubdomains: "ብዙ ንዑስ ዶሜይኖችን ይጠቀማል።",
+                    punycode: "የተለየ የፊደል ቅידስ (xn--) ይዟል።",
+                    longPathQuery: "ረጅም መንገድ ወይም ብዙ ተጨማሪ መለያዎች አሉት።",
+                    msgFastProfit: "በአጭር ጊዜ እጥፍ ወይም የተረጋገጠ ትርፍ ቃል ይገባል።",
+                    msgRecruit: "ሰው ማስገባትን ወይም ቅድሚያ የስልጠና/የፓኬጅ ክፍያ መክፈልን ይጠይቃል።",
+                    msgPinOtp: "የባንክ/ቴሌብር ፒን፣ OTP ኮድ ወይም የይለፍ ቃል ይጠይቃል።",
+                    msgPrize: "ሎተሪ፣ ሽልማት ወይም ነጻ ቦነስ አሸንፈዋል ይላል።",
+                    msgUrgency: "ለማጣደፍ 'ዛሬ ብቻ' ወይም 'አካውንትዎ ይዘጋል' የሚል ጫና ይጠቀማል።",
+                    msgJobLoanVisa: "አጠራጣሪ የሥራ፣ የቪዛ ወይም ፈጣን ብድር ጥሪ ይዟል።",
+                    msgEmbeddedLink: "መልዕክቱ ሊንክ ይዟል — ከመክፈትዎ በፊት ሊንኩን ለብቻው ይፈትሹ።"
+                }
+            }
+        };
+
+        const tabUrl = document.getElementById("tabUrl");
+        const tabMsg = document.getElementById("tabMsg");
+        const panelUrl = document.getElementById("panelUrl");
+        const panelMsg = document.getElementById("panelMsg");
+
+        const linkInput = document.getElementById("linkInput");
+        const noteUrlInput = document.getElementById("noteUrlInput");
+        const checkUrlBtn = document.getElementById("checkUrlBtn");
+        const msgInput = document.getElementById("msgInput");
+        const noteMsgInput = document.getElementById("noteMsgInput");
+        const checkMsgBtn = document.getElementById("checkMsgBtn");
+
+        const langToggle = document.getElementById("langToggle");
+        const resultBox = document.getElementById("resultBox");
+        const resultLevel = document.getElementById("resultLevel");
+        const resultScore = document.getElementById("resultScore");
+        const meterFill = document.getElementById("meterFill");
+        const warningList = document.getElementById("warningList");
+        const resultNoteBox = document.getElementById("resultNoteBox");
+        const copyReportBtn = document.getElementById("copyReportBtn");
+        const disclaimerText = document.getElementById("disclaimerText");
+
+        const historyList = document.getElementById("historyList");
+        const historySearch = document.getElementById("historySearch");
+        const clearHistory = document.getElementById("clearHistory");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+
+        function switchTab(target) {
+            activeTab = target;
+            const isUrl = target === "url";
+
+            tabUrl.classList.toggle("active", isUrl);
+            tabUrl.setAttribute("aria-selected", String(isUrl));
+            panelUrl.classList.toggle("active", isUrl);
+
+            tabMsg.classList.toggle("active", !isUrl);
+            tabMsg.setAttribute("aria-selected", String(!isUrl));
+            panelMsg.classList.toggle("active", !isUrl);
+
+            resultBox.className = "";
+            lastScanData = null;
+        }
+
+        tabUrl.addEventListener("click", () => switchTab("url"));
+        tabMsg.addEventListener("click", () => switchTab("msg"));
+
+        filterButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                activeFilter = btn.dataset.filter || "all";
+                filterButtons.forEach((b) => b.classList.toggle("active", b === btn));
+                displayHistory();
+            });
+        });
+
+        function getTierByScore(score) {
+            if (score >= 50) return "high";
+            if (score >= 20) return "medium";
+            return "low";
+        }
+
+        function getLevelLabel(tier, t) {
+            if (tier === "high") return t.highRisk;
+            if (tier === "medium") return t.mediumRisk;
+            return t.lowRisk;
+        }
+
+        function sanitizeNote(rawNote) {
+            return String(rawNote || "").trim().slice(0, MAX_NOTE_LENGTH);
+        }
+
+        function renderResult(data) {
+            const t = uiText[currentLang];
+            const tier = getTierByScore(data.score);
+
+            resultBox.className = "show risk-" + tier;
+            resultLevel.textContent = getLevelLabel(tier, t);
+            resultScore.textContent = `${t.riskScoreLabel}: ${data.score}/100`;
+
+            meterFill.style.width = `${data.score}%`;
+            if (tier === "high") {
+                meterFill.style.background = "var(--high)";
+            } else if (tier === "medium") {
+                meterFill.style.background = "var(--med)";
+            } else {
+                meterFill.style.background = "var(--low)";
+            }
+
+            warningList.textContent = "";
+
+            if (Array.isArray(data.findings) && data.findings.length > 0) {
+                data.findings.forEach((item) => {
+                    const msg = t.warnings[item.key];
+                    if (msg) {
+                        const row = document.createElement("div");
+                        row.className = "warning-item";
+
+                        const textSpan = document.createElement("span");
+                        textSpan.textContent = "⚠️ " + msg;
+
+                        const ptsSpan = document.createElement("span");
+                        ptsSpan.className = "pts-badge";
+                        ptsSpan.textContent = `+${item.pts}`;
+
+                        row.append(textSpan, ptsSpan);
+                        warningList.appendChild(row);
+                    }
+                });
+            } else {
+                const row = document.createElement("div");
+                row.className = "warning-item";
+                const textSpan = document.createElement("span");
+                const okMsg = data.type === "msg" ? t.noWarningsMsg : t.noWarningsUrl;
+                textSpan.textContent = "✅ " + okMsg;
+                row.appendChild(textSpan);
+                warningList.appendChild(row);
+            }
+
+            if (data.note) {
+                resultNoteBox.style.display = "block";
+                resultNoteBox.textContent = `${t.notePrefix}: ${data.note}`;
+            } else {
+                resultNoteBox.style.display = "none";
+                resultNoteBox.textContent = "";
+            }
+
+            copyReportBtn.style.display = "inline-block";
+            copyReportBtn.textContent = t.copyBtn;
+            disclaimerText.textContent = t.disclaimer;
+        }
+
+        function showSimpleMessage(message, tier = "medium") {
+            const t = uiText[currentLang];
+            lastScanData = null;
+            resultBox.className = "show risk-" + tier;
+            resultLevel.textContent = message;
+            resultScore.textContent = "";
+            meterFill.style.width = "0%";
+            warningList.textContent = "";
+            resultNoteBox.style.display = "none";
+            copyReportBtn.style.display = "none";
+            disclaimerText.textContent = t.disclaimer;
+        }
+
+        function analyzeUrl(rawInput, rawNote) {
+            const t = uiText[currentLang];
+            const trimmed = rawInput.trim();
+            const note = sanitizeNote(rawNote);
+
+            if (!trimmed) return { error: t.emptyUrl };
+            if (trimmed.length > MAX_URL_LENGTH) return { error: t.tooLongUrl };
+
+            const lowerTrimmed = trimmed.toLowerCase();
+            if (
+                lowerTrimmed.startsWith("javascript:") ||
+                lowerTrimmed.startsWith("data:") ||
+                lowerTrimmed.startsWith("vbscript:") ||
+                lowerTrimmed.startsWith("file:")
+            ) {
+                return { error: t.blockedScheme };
+            }
+
+            let parsed;
+            try {
+                parsed = new URL(trimmed);
+            } catch (_) {
+                return { error: t.invalidLink };
+            }
+
+            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+                return { error: t.blockedScheme };
+            }
+
+            let score = 0;
+            const findings = [];
+            const addFinding = (key, pts) => {
+                score += pts;
+                findings.push({ key, pts });
+            };
+
+            const hostname = parsed.hostname.toLowerCase();
+            const parts = hostname.split(".").filter(Boolean);
+
+            if (parts.length < 2 || parts[parts.length - 1].length < 2) {
+                addFinding("incompleteDomain", 30);
+            }
+
+            if (parsed.protocol === "http:") {
+                addFinding("http", 25);
+            }
+
+            const ipPattern = /^(\d{1,3}\.){3}\d{1,3}$/;
+            if (ipPattern.test(hostname)) {
+                addFinding("ip", 25);
+            }
+
+            if (trimmed.includes("@")) {
+                addFinding("atSymbol", 25);
+            }
+
+            const suspiciousWords = [
+                "login", "verify", "free", "password",
+                "wallet", "bank", "bonus", "claim", "urgent", "invest"
+            ];
+            const fullTarget = (hostname + parsed.pathname + parsed.search).toLowerCase();
+            if (suspiciousWords.some((word) => fullTarget.includes(word))) {
+                addFinding("suspiciousWords", 15);
+            }
+
+            const shortDomains = ["bit.ly", "tinyurl.com", "t.co", "is.gd", "rb.gy"];
+            if (shortDomains.includes(hostname)) {
+                addFinding("shortLink", 20);
+            }
+
+            const suspiciousPatterns = [
+                "g00gle", "paypa1", "faceb00k", "amaz0n",
+                "secure-login", "account-verify", "telebirr-free", "cbe-verify"
+            ];
+            if (suspiciousPatterns.some((pattern) => hostname.includes(pattern))) {
+                addFinding("lookalike", 30);
+            }
+
+            if (hostname.length > 30) {
+                addFinding("longDomain", 10);
+            }
+
+            const hyphenCount = (hostname.match(/-/g) || []).length;
+            if (hyphenCount >= 3) {
+                addFinding("manyHyphens", 15);
+            }
+
+            if (parts.length >= 4) {
+                addFinding("manySubdomains", 15);
+            }
+
+            if (hostname.includes("xn--")) {
+                addFinding("punycode", 25);
+            }
+
+            if (parsed.pathname.length > 40 || parsed.search.length > 40) {
+                addFinding("longPathQuery", 10);
+            }
+
+            return {
+                type: "url",
+                target: parsed.href,
+                note,
+                score: Math.min(score, 100),
+                findings,
+                date: new Date().toLocaleString()
+            };
+        }
+
+        function analyzeMessage(rawText, rawNote) {
+            const t = uiText[currentLang];
+            const trimmed = rawText.trim();
+            const note = sanitizeNote(rawNote);
+
+            if (!trimmed) return { error: t.emptyMsg };
+            if (trimmed.length > MAX_MSG_LENGTH) return { error: t.tooLongMsg };
+
+            const text = trimmed.toLowerCase();
+            let score = 0;
+            const findings = [];
+            const addFinding = (key, pts) => {
+                score += pts;
+                findings.push({ key, pts });
+            };
+
+            const fastProfitWords = [
+                "double your money", "guaranteed profit", "passive income",
+                "100% return", "daily profit", "quick money", "easy money",
+                "እጥፍ ትርፍ", "በአጭር ጊዜ ሀብታም", "ያለ ድካም", "የተረጋገጠ ትርፍ"
+            ];
+            if (fastProfitWords.some((w) => text.includes(w))) {
+                addFinding("msgFastProfit", 30);
+            }
+
+            const recruitWords = [
+                "invite friends", "refer", "registration fee", "training fee",
+                "buy package", "network marketing", "direct trading",
+                "personal development", "ሰው አስገባ", "አባል አስገባ",
+                "የመመዝገቢያ ክፍያ", "ስልጠና ክፈል", "ፓኬጅ ግዛ"
+            ];
+            if (recruitWords.some((w) => text.includes(w))) {
+                addFinding("msgRecruit", 25);
+            }
+
+            const pinOtpWords = [
+                "otp", "pin", "password", "verification code", "secret code",
+                "telebirr pin", "bank pin", "የይለፍ ቃል", "ሚስጥር ቁጥር", "ኮድ ላክ"
+            ];
+            if (pinOtpWords.some((w) => text.includes(w))) {
+                addFinding("msgPinOtp", 35);
+            }
+
+            const prizeWords = [
+                "congratulations", "you won", "winner", "lottery", "free gift",
+                "claim your prize", "እንኳን ደስ አለዎት", "አሸንፈዋል", "ሽልማት", "ሎተሪ"
+            ];
+            if (prizeWords.some((w) => text.includes(w))) {
+                addFinding("msgPrize", 25);
+            }
+
+            const urgencyWords = [
+                "act now", "urgent", "account suspended", "account blocked",
+                "expires today", "limited spots", "አስቸኳይ", "ዛሬ ብቻ", "አካውንትዎ ይዘጋል"
+            ];
+            if (urgencyWords.some((w) => text.includes(w))) {
+                addFinding("msgUrgency", 20);
+            }
+
+            const jobLoanVisaWords = [
+                "guaranteed visa", "easy loan", "instant loan", "pay for job",
+                "ፈጣን ብድር", "የውጭ ሥራ ቅድመ ክፍያ", "ቪዛ እናስወጣለን"
+            ];
+            if (jobLoanVisaWords.some((w) => text.includes(w))) {
+                addFinding("msgJobLoanVisa", 20);
+            }
+
+            if (/https?:\/\/|www\./i.test(trimmed)) {
+                addFinding("msgEmbeddedLink", 15);
+            }
+
+            const preview = trimmed.length > 95 ? trimmed.slice(0, 95) + "..." : trimmed;
+
+            return {
+                type: "msg",
+                target: preview,
+                note,
+                score: Math.min(score, 100),
+                findings,
+                date: new Date().toLocaleString()
+            };
+        }
+
+        function buildReportText(data) {
+            const t = uiText[currentLang];
+            const tier = getTierByScore(data.score);
+            const lines = [
+                "TrustLens AI Report",
+                `${t.riskScoreLabel}: ${data.score}/100 (${getLevelLabel(tier, t)})`,
+                `Target: ${data.target}`
+            ];
+
+            if (data.note) {
+                lines.push(`${t.notePrefix}: ${data.note}`);
+            }
+
+            if (data.findings && data.findings.length > 0) {
+                lines.push("Signals:");
+                data.findings.forEach((f) => {
+                    const msg = t.warnings[f.key];
+                    if (msg) lines.push(`- ${msg} (+${f.pts})`);
+                });
+            }
+
+            lines.push(t.disclaimer);
+            return lines.join("\n");
+        }
+
+        copyReportBtn.addEventListener("click", async () => {
+            if (!lastScanData) return;
+            const t = uiText[currentLang];
+            const reportText = buildReportText(lastScanData);
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(reportText);
+                    copyReportBtn.textContent = t.copiedBtn;
+                    setTimeout(() => {
+                        copyReportBtn.textContent = uiText[currentLang].copyBtn;
+                    }, 1800);
+                }
+            } catch (_) {
+                copyReportBtn.textContent = t.copyBtn;
+            }
+        });
+
+        function loadHistorySafely() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+
+                return parsed
+                    .filter((item) =>
+                        item &&
+                        typeof item.target === "string" &&
+                        typeof item.score === "number" &&
+                        Number.isFinite(item.score)
+                    )
+                    .slice(0, MAX_HISTORY)
+                    .map((item) => ({
+                        type: item.type === "msg" ? "msg" : "url",
+                        target: item.target.slice(0, MAX_URL_LENGTH),
+                        note: sanitizeNote(item.note),
+                        score: Math.max(0, Math.min(100, Math.round(item.score))),
+                        findings: Array.isArray(item.findings) ? item.findings : [],
+                        date: typeof item.date === "string" ? item.date.slice(0, 80) : ""
+                    }));
+            } catch (_) {
+                return [];
+            }
+        }
+
+        let scanHistory = loadHistorySafely();
+
+        function persistHistorySafely() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(scanHistory.slice(0, MAX_HISTORY)));
+            } catch (_) {
+                // Ignore storage quota or privacy mode errors
+            }
+        }
+
+        function saveScan(entry) {
+            scanHistory.unshift(entry);
+            scanHistory = scanHistory.slice(0, MAX_HISTORY);
+            persistHistorySafely();
+            displayHistory();
+        }
+
+        function displayHistory() {
+            const t = uiText[currentLang];
+            const query = historySearch.value.trim().toLowerCase();
+            historyList.textContent = "";
+
+            const filtered = scanHistory.filter((item) => {
+                const tier = getTierByScore(item.score);
+                if (activeFilter === "url" && item.type !== "url") return false;
+                if (activeFilter === "msg" && item.type !== "msg") return false;
+                if (activeFilter === "high" && tier !== "high") return false;
+
+                if (!query) return true;
+                return (
+                    item.target.toLowerCase().includes(query) ||
+                    (item.note && item.note.toLowerCase().includes(query))
+                );
+            });
+
+            if (filtered.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "empty-state";
+                empty.textContent = t.noHistory;
+                historyList.appendChild(empty);
+                return;
+            }
+
+            filtered.forEach((item) => {
+                const tier = getTierByScore(item.score);
+                const card = document.createElement("article");
+                card.className = "history-item";
+
+                const typeBadge = document.createElement("span");
+                typeBadge.className = "history-type";
+                typeBadge.textContent = item.type === "msg" ? t.typeMsgLabel : t.typeUrlLabel;
+
+                const top = document.createElement("div");
+                top.className = "history-top";
+
+                const levelEl = document.createElement("span");
+                levelEl.textContent = getLevelLabel(tier, t);
+                if (tier === "high") levelEl.style.color = "#fca5a5";
+                else if (tier === "medium") levelEl.style.color = "#fcd34d";
+                else levelEl.style.color = "#86efac";
+
+                const scoreEl = document.createElement("span");
+                scoreEl.textContent = `${item.score}/100`;
+
+                top.append(levelEl, scoreEl);
+
+                const targetEl = document.createElement("p");
+                targetEl.className = "history-url";
+                targetEl.textContent = item.target;
+
+                card.append(typeBadge, top, targetEl);
+
+                if (item.note) {
+                    const noteEl = document.createElement("p");
+                    noteEl.className = "history-note";
+                    noteEl.textContent = `${t.notePrefix}: ${item.note}`;
+                    card.appendChild(noteEl);
+                }
+
+                const dateEl = document.createElement("p");
+                dateEl.className = "history-date";
+                dateEl.textContent = item.date;
+                card.appendChild(dateEl);
+
+                historyList.appendChild(card);
+            });
+        }
+
+        function applyLanguage() {
+            const t = uiText[currentLang];
+            document.documentElement.lang = currentLang === "am" ? "am" : "en";
+            document.getElementById("badgeText").textContent = t.badge;
+            langToggle.textContent = t.toggleBtn;
+            document.getElementById("tagline").textContent = t.tagline;
+
+            tabUrl.textContent = t.tabUrl;
+            tabMsg.textContent = t.tabMsg;
+            document.getElementById("heroTitleUrl").textContent = t.heroTitleUrl;
+            document.getElementById("heroDescUrl").textContent = t.heroDescUrl;
+            linkInput.placeholder = t.placeholderUrl;
+            noteUrlInput.placeholder = t.placeholderNoteUrl;
+            checkUrlBtn.textContent = t.checkUrlBtn;
+
+            document.getElementById("heroTitleMsg").textContent = t.heroTitleMsg;
+            document.getElementById("heroDescMsg").textContent = t.heroDescMsg;
+            msgInput.placeholder = t.placeholderMsg;
+            noteMsgInput.placeholder = t.placeholderNoteMsg;
+            checkMsgBtn.textContent = t.checkMsgBtn;
+
+            document.getElementById("historyTitle").textContent = t.historyTitle;
+            document.getElementById("historyMeta").textContent = t.historyMeta;
+            historySearch.placeholder = t.searchPlaceholder;
+            document.getElementById("filterAll").textContent = t.filterAll;
+            document.getElementById("filterUrl").textContent = t.filterUrl;
+            document.getElementById("filterMsg").textContent = t.filterMsg;
+            document.getElementById("filterHigh").textContent = t.filterHigh;
+            clearHistory.textContent = t.clearBtn;
+            document.getElementById("footerText").textContent = t.footer;
+
+            if (lastScanData) {
+                renderResult(lastScanData);
+            } else if (resultBox.classList.contains("show")) {
+                copyReportBtn.textContent = t.copyBtn;
+                disclaimerText.textContent = t.disclaimer;
+            }
+
+            displayHistory();
+        }
+
+        langToggle.addEventListener("click", () => {
+            currentLang = currentLang === "en" ? "am" : "en";
+            applyLanguage();
+        });
+
+        checkUrlBtn.addEventListener("click", () => {
+            const outcome = analyzeUrl(linkInput.value, noteUrlInput.value);
+            if (outcome.error) {
+                showSimpleMessage(outcome.error, "medium");
+                return;
+            }
+            lastScanData = outcome;
+            renderResult(outcome);
+            saveScan(outcome);
+        });
+
+        checkMsgBtn.addEventListener("click", () => {
+            const outcome = analyzeMessage(msgInput.value, noteMsgInput.value);
+            if (outcome.error) {
+                showSimpleMessage(outcome.error, "medium");
+                return;
+            }
+            lastScanData = outcome;
+            renderResult(outcome);
+            saveScan(outcome);
+        });
+
+        linkInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                checkUrlBtn.click();
+            }
+        });
+
+        historySearch.addEventListener("input", displayHistory);
+
+        clearHistory.addEventListener("click", () => {
+            const t = uiText[currentLang];
+            if (window.confirm(t.confirmClear)) {
+                scanHistory = [];
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (_) {
+                    // Ignore storage error
+                }
+                displayHistory();
+            }
+        });
+
+        applyLanguage();
+    </script>
+</body>
+</html>
